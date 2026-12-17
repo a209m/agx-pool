@@ -1,7 +1,39 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_PATH="${BASH_SOURCE[0]:-}"
+REPO_ROOT=""
+if [[ -n "$SCRIPT_PATH" && -f "$SCRIPT_PATH" ]]; then
+  REPO_ROOT="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
+fi
+
+TEMP_STAGE=""
+cleanup() {
+  if [[ -n "$TEMP_STAGE" && -d "$TEMP_STAGE" ]]; then
+    rm -rf "$TEMP_STAGE"
+  fi
+}
+trap cleanup EXIT
+
+TAR_URL="https://github.com/a209m/agx-pool/archive/refs/heads/main.tar.gz"
+if [[ -z "$REPO_ROOT" || ! -f "$REPO_ROOT/daemon/agx_pool_daemon.py" ]]; then
+  TEMP_STAGE="$(mktemp -d)"
+  echo "Downloading agx-pool bundle..."
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$TAR_URL" | tar -xz -C "$TEMP_STAGE"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -qO- "$TAR_URL" | tar -xz -C "$TEMP_STAGE"
+  else
+    echo "Error: need curl or wget to download agx-pool." >&2
+    exit 1
+  fi
+  REPO_ROOT="$(find "$TEMP_STAGE" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+  if [[ -z "$REPO_ROOT" || ! -f "$REPO_ROOT/daemon/agx_pool_daemon.py" ]]; then
+    echo "Error: downloaded archive missing daemon/agx_pool_daemon.py" >&2
+    exit 1
+  fi
+fi
+
 INSTALL_DIR="${AGX_INSTALL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/agx}"
 EXT_DIR="$INSTALL_DIR/chrome-extension"
 POOL_DIR="$HOME/.config/agx-pool"

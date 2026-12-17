@@ -6,13 +6,31 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ScriptPath = $MyInvocation.MyCommand.Path
+$RepoRoot = if ($ScriptPath) { Split-Path -Parent $ScriptPath } else { '' }
+$TempStage = $null
+$ZipUrl = 'https://github.com/a209m/agx-pool/archive/refs/heads/main.zip'
 $ExtId = 'hgaodgbplicohehgndmnhcophgdemkbj'
 $HostName = 'com.agx.cookie_sync'
 $ExtDst = Join-Path $InstallDir 'chrome-extension'
 $PoolDir = Join-Path $env:USERPROFILE '.config\agx-pool'
 $BridgePath = Join-Path $InstallDir 'agx-bridge.exe'
 $AgxUrl = 'https://raw.githubusercontent.com/xsser/agx/main/bin/agx'
+
+try {
+    if (-not $RepoRoot -or -not (Test-Path (Join-Path $RepoRoot 'daemon\agx_pool_daemon.py'))) {
+        $TempStage = Join-Path ([System.IO.Path]::GetTempPath()) ("agx-pool-" + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Force -Path $TempStage | Out-Null
+        $zipPath = Join-Path $TempStage 'agx-pool.zip'
+        Write-Host "Downloading agx-pool bundle..." -ForegroundColor Cyan
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -Uri $ZipUrl -OutFile $zipPath -UseBasicParsing
+        Expand-Archive -Path $zipPath -DestinationPath $TempStage -Force
+        $RepoRoot = (Get-ChildItem $TempStage -Directory | Select-Object -First 1).FullName
+        if (-not $RepoRoot -or -not (Test-Path (Join-Path $RepoRoot 'daemon\agx_pool_daemon.py'))) {
+            throw "Downloaded archive missing daemon/agx_pool_daemon.py"
+        }
+    }
 
 Write-Host "Installing agx-pool to $InstallDir ..." -ForegroundColor Cyan
 
@@ -109,3 +127,8 @@ Write-Host @"
 "@
 Write-Host "3. (Optional) Launch desktop fallback UI:"
 Write-Host "   powershell -NoProfile -ExecutionPolicy Bypass -File `"$InstallDir\agx-accounts-ui.ps1`""
+} finally {
+    if ($TempStage -and (Test-Path $TempStage)) {
+        Remove-Item -Recurse -Force $TempStage -ErrorAction SilentlyContinue
+    }
+}

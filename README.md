@@ -36,25 +36,40 @@ Every piece is self-contained and standard-library only (zero third-party Go, Py
 
 ### 1. Install
 
-**Windows (PowerShell):**
+**Windows (PowerShell — 1-line install):**
 
+```powershell
+irm https://raw.githubusercontent.com/a209m/agx-pool/main/install.ps1 | iex
+```
+
+Requires Python 3.10+, Windows `curl.exe` (built into Windows 10/11), and Go 1.22+ (to compile `agx-bridge.exe`).
+
+**macOS / Linux (1-line install):**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/a209m/agx-pool/main/install.sh | bash
+```
+
+Requires Python 3.10+, `curl` or `wget`, and optionally Go 1.22+ (needed for Chromium native messaging and `agx-bridge`; Python `--stdio` works without Go).
+
+<details>
+<summary>Or install from a local git clone</summary>
+
+Windows (PowerShell):
 ```powershell
 git clone https://github.com/a209m/agx-pool.git
 cd agx-pool
 .\install.ps1
 ```
 
-Requires Python 3.10+, Windows `curl.exe` (built into Windows 10/11), and Go 1.22+ (to compile `agx-bridge.exe`).
-
-**macOS / Linux:**
-
+macOS / Linux:
 ```bash
 git clone https://github.com/a209m/agx-pool.git
 cd agx-pool
 ./install.sh
 ```
 
-Requires Python 3.10+, `curl` or `wget`, and optionally Go 1.22+ (needed for Chromium native messaging and `agx-bridge`; Python `--stdio` works without Go).
+</details>
 
 ### 2. Load the Browser Extension (Optional, 1-Click Sync)
 
