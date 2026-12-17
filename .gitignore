@@ -1,0 +1,24 @@
+# Runtime state & secrets (never commit)
+pool.json
+daemon.json
+cookie.txt
+session_state.json
+session.env
+*.lock
+last_sync_diag.json
+
+# Binaries & downloaded upstream bundle
+*.exe
+*.dll
+*.so
+*.dylib
+agx-bridge
+agx.pyz
+bridge/agx-bridge*
+
+# Python & OS caches
+__pycache__/
+*.py[cod]
+*.pyo
+.DS_Store
+Thumbs.db

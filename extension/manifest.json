@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "AGX Cookie Sync",
+  "version": "1.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArXSQTRGhGlx8Rt8yljUfqks+whMpcaTzVuTLyEKWDZrgdQKk5Ee4YLcQz0TXX/C07JdAvhV7j80MITTtyO5rrusHXqE8TLsFtlCDC72eYHtplt8Fug7iflJ4v6LyVspxktczXIoj/AfC6znj3hHaMA89LKSCvHsIYsW4/LQeYZonv+q5XgVfzFPtx3zK2B2eOuUk9tgCd6XmYkR1L2QSEWrOp7kTyF2A9M+WRcw4dT+0BVUhSdT81dS6dSdyE24mqfSObVL/Eqsb3e4cNWVtnwk9kBBelSqNYQQTDZ4QtacrJ4MHkYf0xTDxnKo4ss/2hgDiC0k/362CK/4u8Kbj5wIDAQAB",
+  "description": "Auto-syncs Google multi-login cookies to local WSL agx-pool without opening Gemini.",
+  "permissions": [
+    "cookies",
+    "alarms",
+    "storage",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "*://*.google.com/*",
+    "*://google.com/*"
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AGX Cookie Sync",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png"
+    }
+  }
+}
